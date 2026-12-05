@@ -2290,14 +2290,16 @@
 		$alliancesJSON = file_get_contents($sURL, false, $context);
 		$alliancesArray = json_decode($alliancesJSON, true);
 		$cnt = 0;
+		$allianceCnt = 0;
 		// Update alliance information
 		if (isset($alliancesArray)) {
 		foreach($alliancesArray as $key => $value) {
+			$allianceCnt += 1;
 			if (isset($value["name"])) {
 				$playoffAlliance = substr($value["name"], 9, 1);
 			}
 			else {
-				$playoffAlliance = $cnt + 1;
+				$playoffAlliance = $allianceCnt;
 			}
 			// Set Alliance teams
 			if (isset($value["picks"][0])) {
