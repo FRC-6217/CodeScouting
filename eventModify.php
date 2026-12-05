@@ -2293,10 +2293,12 @@
 		// Update alliance information
 		if (isset($alliancesArray)) {
 		foreach($alliancesArray as $key => $value) {
-			if (isset($value["name"])
+			if (isset($value["name"])) {
 				$playoffAlliance = substr($value["name"], 9, 1);
-			else
+			}
+			else {
 				$playoffAlliance = $cnt + 1;
+			}
 			// Set Alliance teams
 			if (isset($value["picks"][0])) {
 				$cnt += 1;
