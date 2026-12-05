@@ -91,11 +91,14 @@
 
 	// Options
 	// M = Update Match Schedule
+	// U = Update Playoff Alliance Selection
 	// P = Create Practice Matches
 	// Q = Activate Qualifying Matches
 	// L = Activate Playoff Matches
 	// A = Activate Game Event
 	// T = Update Team List
+	// C = Clear All Alliance Selection
+	// E = Clear Game Event eTag
 	// I = Import Match CSV File
 
     // Determine if event exists in TBA
@@ -2284,69 +2287,6 @@
 		}
 	}
 
-	// Update playoff alliance selections
-	if ($eventTBAExists && $option == "U") {
-		$sURL = $TBAURL. "event/" . $gameYear . $eventCode . "/alliances";
-		$alliancesJSON = file_get_contents($sURL, false, $context);
-		$alliancesArray = json_decode($alliancesJSON, true);
-		$cnt = 0;
-		$allianceCnt = 0;
-		// Update alliance information
-		if (isset($alliancesArray)) {
-		foreach($alliancesArray as $key => $value) {
-			$allianceCnt += 1;
-			if (isset($value["name"])) {
-				$playoffAlliance = substr($value["name"], 9, 1);
-			}
-			else {
-				$playoffAlliance = $allianceCnt;
-			}
-			// Set Alliance teams
-			if (isset($value["picks"][0])) {
-				$cnt += 1;
-				$tsql = "exec sp_upd_TeamPlayoffSelectionByTeamNumber '$loginGUID', " . substr($value["picks"][0], 3);
-				if (isset($value["picks"][1])) {
-					$tsql .= ", " . substr($value["picks"][1], 3);
-					$cnt += 1;
-				}
-				else {
-					$tsql .= ", -1";
-				}
-				if (isset($value["picks"][2])) {
-					$tsql .= ", " . substr($value["picks"][2], 3);
-					$cnt += 1;
-				}
-				else {
-					$tsql .= ", -1";
-				}
-				if (isset($value["picks"][3])) {
-					$tsql .= ", " . substr($value["picks"][3], 3);
-					$cnt += 1;
-				}
-				else {
-					$tsql .= ", -1";
-				}
-				$tsql .= ", $playoffAlliance;";
-				$results = sqlsrv_query($conn, $tsql);
-				if(!$results) {
-					echo "Update of Alliance " . $playoffAlliance . " Teams failed!<br />";
-					if (($errors = sqlsrv_errors()) != null) {
-						foreach( $errors as $error ) {
-							echo "SQLSTATE: ".$error[ 'SQLSTATE']."<br />";
-							echo "code: ".$error[ 'code']."<br />";
-							echo "message: ".$error[ 'message']."<br />";
-						}
-					}
-				}
-			}
-		}
-		if ($results) {
-			sqlsrv_free_stmt($results);
-		}
-		}
-		echo "<center>Updated " . $cnt . " Alliance Teams Successfully!</center><br>";
-	}
-
 	// Create 40 empty practice matches and activate these matches
 	if ($option == "P") {
 		// Inactivate all matches for the game event
@@ -2684,6 +2624,69 @@
 			sqlsrv_free_stmt($results);
 		}
 	}	
+
+	// Update playoff alliance selections - redo it after Team Update because the Team Update clears these selections
+	if ($eventTBAExists && ($option == "U" || $option == "T")) {
+		$sURL = $TBAURL. "event/" . $gameYear . $eventCode . "/alliances";
+		$alliancesJSON = file_get_contents($sURL, false, $context);
+		$alliancesArray = json_decode($alliancesJSON, true);
+		$cnt = 0;
+		$allianceCnt = 0;
+		// Update alliance information
+		if (isset($alliancesArray)) {
+		foreach($alliancesArray as $key => $value) {
+			$allianceCnt += 1;
+			if (isset($value["name"])) {
+				$playoffAlliance = substr($value["name"], 9, 1);
+			}
+			else {
+				$playoffAlliance = $allianceCnt;
+			}
+			// Set Alliance teams
+			if (isset($value["picks"][0])) {
+				$cnt += 1;
+				$tsql = "exec sp_upd_TeamPlayoffSelectionByTeamNumber '$loginGUID', " . substr($value["picks"][0], 3);
+				if (isset($value["picks"][1])) {
+					$tsql .= ", " . substr($value["picks"][1], 3);
+					$cnt += 1;
+				}
+				else {
+					$tsql .= ", -1";
+				}
+				if (isset($value["picks"][2])) {
+					$tsql .= ", " . substr($value["picks"][2], 3);
+					$cnt += 1;
+				}
+				else {
+					$tsql .= ", -1";
+				}
+				if (isset($value["picks"][3])) {
+					$tsql .= ", " . substr($value["picks"][3], 3);
+					$cnt += 1;
+				}
+				else {
+					$tsql .= ", -1";
+				}
+				$tsql .= ", $playoffAlliance;";
+				$results = sqlsrv_query($conn, $tsql);
+				if(!$results) {
+					echo "Update of Alliance " . $playoffAlliance . " Teams failed!<br />";
+					if (($errors = sqlsrv_errors()) != null) {
+						foreach( $errors as $error ) {
+							echo "SQLSTATE: ".$error[ 'SQLSTATE']."<br />";
+							echo "code: ".$error[ 'code']."<br />";
+							echo "message: ".$error[ 'message']."<br />";
+						}
+					}
+				}
+			}
+		}
+		if ($results) {
+			sqlsrv_free_stmt($results);
+		}
+		}
+		echo "<center>Updated " . $cnt . " Alliance Teams Successfully!</center><br>";
+	}
 
 	// Clear all Playoff Alliance Selections
 	if ($option == "C") {
