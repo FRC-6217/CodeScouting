@@ -60,21 +60,6 @@
 		$loginGUID = $row['scoutGUID'];
 		$isAdmin = $row['isAdmin'];
 	}
-?>
-
-<html>
-  <head>
-    <!--Load the Ajax API-->
-    <script type="text/javascript" src="https://www.google.com/jsapi"></script>
-    <script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/jquery/1.8.2/jquery.min.js"></script>
-  </head>
-  <body>
-     <meta name="viewport" content="width=device-width, initial-scale=1">
-     <title>Scouting App</title>
-     <link rel="stylesheet" type="text/css" href="/Style/scoutingStyle.css">
-	 <center><a class="clickme danger" href="..\index.php">Home</a></center>
-	<center><h1>Export QT JSON File</h1></center>
-<?php
 	// Non-Admin should not be on this page
 	if ($isAdmin != "Y") {
 		echo '<center>';				
@@ -108,5 +93,3 @@
 	echo json_encode($jsonFile, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE );
 	exit;
 ?>
-  </body>
-</html>
