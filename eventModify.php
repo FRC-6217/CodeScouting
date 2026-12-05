@@ -2238,50 +2238,44 @@
 		$rankingJSON = file_get_contents($sURL, false, $context);
 		$rankingArray = json_decode($rankingJSON, true);
 		$cnt = 0;
-		$idx = 0;
 		// Update team information
 		if (isset($rankingArray)) {
-		foreach($rankingArray as $key => $valueArray) {
-			$idx += 1;
-			// Second array has the rankings
-			if ($idx == 2) {
-				foreach($valueArray as $key => $value) {
-					// Update Team/Event Cross-Reference
-					$tsql = "update TeamGameEvent " . 
-							"   set rank = " . $value["rank"] . " " .
-							"     , rankingPointAverage = " . $value["sort_orders"][0] . " ";
-					if (isset($oprArray))
-						$tsql .= "     , oPR = " . $oprArray["oprs"][$value["team_key"]] . " ";
-					$tsql .= "  where id = " .
-							 "       (select tge.id " .
-							 "          from TeamGameEvent tge " .
-							 "               inner join Team t " .
-							 "               on t.id = tge.teamId " .
-							 "			    inner join GameEvent ge " .
-							 "			    on ge.id = tge.gameEventId " .
-							 "               inner join Game g " .
-							 "               on g.id = ge.gameId " .
-							 "               inner join Event e " .
-							 "               on e.id = ge.eventId " .
-							 "         where t.teamNumber = " . substr($value["team_key"], 3) .
-							 "           and g.gameYear = " . $gameYear .
-							 "           and e.eventCode = '" . $eventCode . "');";
-					$results = sqlsrv_query($conn, $tsql);
-					if(!$results) 
-					{
-						echo "Update of Ranking for Team " . substr($value["team_key"], 3) . " failed!<br />";
-						if( ($errors = sqlsrv_errors() ) != null) {
-							echo $tsql;
-							foreach( $errors as $error ) {
-								echo "SQLSTATE: ".$error[ 'SQLSTATE']."<br />";
-								echo "code: ".$error[ 'code']."<br />";
-								echo "message: ".$error[ 'message']."<br />";
-							}
+		foreach($rankingArray['rankings'] as $team) {
+				// Update Team/Event Cross-Reference
+				$tsql = "update TeamGameEvent " . 
+						"   set rank = " . $team["rank"] . " " .
+						"     , rankingPointAverage = " . $team["sort_orders"][0] . " ";
+				if (isset($oprArray))
+					$tsql .= "     , oPR = " . $oprArray["oprs"][$team["team_key"]] . " ";
+				$tsql .= "  where id = " .
+							"       (select tge.id " .
+							"          from TeamGameEvent tge " .
+							"               inner join Team t " .
+							"               on t.id = tge.teamId " .
+							"			    inner join GameEvent ge " .
+							"			    on ge.id = tge.gameEventId " .
+							"               inner join Game g " .
+							"               on g.id = ge.gameId " .
+							"               inner join Event e " .
+							"               on e.id = ge.eventId " .
+							"         where t.teamNumber = " . substr($team["team_key"], 3) .
+							"           and g.gameYear = " . $gameYear .
+							"           and e.eventCode = '" . $eventCode . "');";
+				$results = sqlsrv_query($conn, $tsql);
+				if(!$results) 
+				{
+					echo "Update of Ranking for Team " . substr($team["team_key"], 3) . " failed!<br />";
+					if( ($errors = sqlsrv_errors() ) != null) {
+						echo $tsql;
+						foreach( $errors as $error ) {
+							echo "SQLSTATE: ".$error[ 'SQLSTATE']."<br />";
+							echo "code: ".$error[ 'code']."<br />";
+							echo "message: ".$error[ 'message']."<br />";
 						}
-						break;
 					}
-					else $cnt += 1;
+					break;
 				}
+				else $cnt += 1;
 			}
 		}
 		}

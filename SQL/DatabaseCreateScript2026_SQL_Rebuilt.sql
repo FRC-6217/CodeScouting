@@ -354,8 +354,9 @@ insert into TeamSponsor select t.id, g.id, 'Twist Solutions', 0, 170, null, null
 update teamSponsor set maxWidthPercent = 90, width = null, height = null, sameLineAsPrevious = 'N' where gameid = (select id from game where name = 'Rebuilt') and sortOrder = 20 -- VFW
 update teamSponsor set maxWidthPercent = 10 where gameid = (select id from game where name = 'Rebuilt') and sortOrder = 30 -- American Legion
 update teamSponsor set maxWidthPercent = 40 where gameid = (select id from game where name = 'Rebuilt') and sortOrder = 40 -- Aliveo
-update teamSponsor set maxWidthPercent = 15 where gameid = (select id from game where name = 'Rebuilt') and sortOrder = 50 -- Haas
-update teamSponsor set maxWidthPercent = 90, width = null, height = null, sameLineAsPrevious = 'N' where gameid = (select id from game where name = 'Rebuilt') and sortOrder = 70 -- BTD
+update teamSponsor set maxWidthPercent = 25 where gameid = (select id from game where name = 'Rebuilt') and sortOrder = 50 -- Haas
+update teamSponsor set maxWidthPercent = 25 where gameid = (select id from game where name = 'Rebuilt') and sortOrder = 55 -- Syngenta
+update teamSponsor set maxWidthPercent = 70, width = null, height = null, sameLineAsPrevious = 'N' where gameid = (select id from game where name = 'Rebuilt') and sortOrder = 70 -- BTD
 update teamSponsor set maxWidthPercent = 10 where gameid = (select id from game where name = 'Rebuilt') and sortOrder = 80 -- CFFD
 update teamSponsor set maxWidthPercent = 15, sameLineAsPrevious = 'N' where gameid = (select id from game where name = 'Rebuilt') and sortOrder = 90 -- Hernke
 update teamSponsor set maxWidthPercent = 20, sameLineAsPrevious = 'Y' where gameid = (select id from game where name = 'Rebuilt') and sortOrder = 100 -- FlexCraft
