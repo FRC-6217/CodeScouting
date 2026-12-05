@@ -104,9 +104,9 @@
 	sqlsrv_free_stmt($getResults);
 	sqlsrv_close($conn);
 
-	echo "<p></p>JSON_Encode<p></p>";
+	header('Content-Type: application/json; charset=utf-8');
 	echo json_encode($jsonFile, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE );
-
+	exit;
 ?>
   </body>
 </html>
