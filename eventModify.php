@@ -2278,7 +2278,6 @@
 				else $cnt += 1;
 			}
 		}
-		}
 		if ($cnt > 0) {
 			echo "<center>Updated Ranking for " . $cnt . " Teams Successfully!</center><br>";
 			sqlsrv_free_stmt($results);
