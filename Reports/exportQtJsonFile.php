@@ -62,17 +62,6 @@
 		$loginGUID = $row['scoutGUID'];
 		$isAdmin = $row['isAdmin'];
 	}
-	// Non-Admin should not be on this page
-	if ($isAdmin != "Y") {
-		echo '<center>';				
-		echo 'Email: ' . $loginEmailAddress . ' is not authorized on this page.';
-		echo '</center>';
-		sqlsrv_close($conn);
-	    echo '</body>';
-		echo '</html>'; 
-		exit(0);
-	}
-
 	$tsql = "select js.JsonFile
                from v_JsonSetupFile js
               where loginGUID = '$loginGUID';";
