@@ -1,5 +1,7 @@
 <?php
-    $serverName = getenv("ScoutAppDatabaseServerName");
+	header('Content-Type: application/json; charset=utf-8');
+
+	$serverName = getenv("ScoutAppDatabaseServerName");
 	$database = getenv("Database");
 	$userName = getenv("DatabaseUserName");
 	$password = getenv("DatabasePassword");
@@ -89,7 +91,6 @@
 	sqlsrv_free_stmt($getResults);
 	sqlsrv_close($conn);
 
-	header('Content-Type: application/json; charset=utf-8');
-	echo json_encode($jsonFile, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE );
+	echo $jsonFile;
 	exit;
 ?>
